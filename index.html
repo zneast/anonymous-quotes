@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anonymous Quotes</title>
+  <meta name="description" content="Famous quotes without the speaker. Focus on the words, not the person.">
+  <meta name="theme-color" content="#0f0f0f">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --text: #f0f0f0;
+      --muted: #a0a0a0;
+      --accent: #6c5ce7;
+      --accent-hover: #5a4ad1;
+      --border: #2a2a2a;
+      --button-secondary-bg: transparent;
+      --button-secondary-hover: #222;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #5b4cdb;
+      --accent-hover: #4a3cc9;
+      --border: #d2d2d7;
+      --button-secondary-bg: #f0f0f2;
+      --button-secondary-hover: #e5e5e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--button-secondary-hover);
+    }
+
+    .quote-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.4rem 1.8rem;
+      margin-bottom: 1.75rem;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .quote-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .quote-text {
+      font-size: 1.35rem;
+      font-weight: 500;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.55;
+      margin-bottom: 1.25rem;
+    }
+
+    .quote-text.loading {
+      color: var(--muted);
+      font-style: italic;
+      font-family: inherit;
+      font-weight: 400;
+    }
+
+    .author {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-style: italic;
+      display: none;
+    }
+
+    .author.visible {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.7rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.72rem 1.35rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.secondary {
+      background: var(--button-secondary-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--button-secondary-hover);
+    }
+
+    .share-row {
+      margin-top: 1.1rem;
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .share-row button {
+      font-size: 0.85rem;
+      padding: 0.55rem 1rem;
+    }
+
+    .footer {
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 480px) {
+      .quote-text {
+        font-size: 1.2rem;
+      }
+      .quote-card {
+        padding: 1.8rem 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Anonymous Quotes</h1>
+      <p class="subtitle">The power of a quote lies in the words, not the speaker.</p>
+      <button class="theme-toggle" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
+        ☾
+      </button>
+    </header>
+
+    <div class="quote-card" id="quoteCard">
+      <div class="quote-text loading" id="quoteText">Loading a thought…</div>
+      <div class="author" id="author"></div>
+    </div>
+
+    <div class="controls">
+      <button id="newQuote">New Quote</button>
+      <button id="reveal" class="secondary">Reveal Speaker</button>
+      <button id="copy" class="secondary">Copy</button>
+    </div>
+
+    <div class="share-row">
+      <button id="shareNative" class="secondary">Share</button>
+      <button id="shareX" class="secondary">Share on X</button>
+    </div>
+
+    <p class="footer">
+      Quotes shown without attribution by default.<br>
+      Author can be revealed if you choose.
+    </p>
+  </div>
+
+  <script>
+    // ——— Local fallback quotes ———
+    const localQuotes = [
+      { content: "The unexamined life is not worth living.", author: "Socrates" },
+      { content: "I think, therefore I am.", author: "René Descartes" },
+      { content: "To be, or not to be, that is the question.", author: "William Shakespeare" },
+      { content: "The only thing we have to fear is fear itself.", author: "Franklin D. Roosevelt" },
+      { content: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+      { content: "The journey of a thousand miles begins with a single step.", author: "Laozi" },
+      { content: "Be the change that you wish to see in the world.", author: "Mahatma Gandhi" },
+      { content: "That which does not kill us makes us stronger.", author: "Friedrich Nietzsche" },
+      { content: "The only true wisdom is in knowing you know nothing.", author: "Socrates" },
+      { content: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+      { content: "Not all those who wander are lost.", author: "J.R.R. Tolkien" },
+      { content: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+      { content: "The best way to predict the future is to invent it.", author: "Alan Kay" },
+      { content: "Knowledge is power.", author: "Francis Bacon" },
+      { content: "Stay hungry, stay foolish.", author: "Steve Jobs" },
+      { content: "Imagination is more important than knowledge.", author: "Albert Einstein" },
+      { content: "The only limit to our realization of tomorrow will be our doubts of today.", author: "Franklin D. Roosevelt" },
+      { content: "It is during our darkest moments that we must focus to see the light.", author: "Aristotle" },
+      { content: "The greatest glory in living lies not in never falling, but in rising every time we fall.", author: "Nelson Mandela" },
+      { content: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Aristotle" }
+    ];
+
+    let currentQuote = null;
+    let authorRevealed = false;
+
+    const quoteTextEl = document.getElementById("quoteText");
+    const authorEl = document.getElementById("author");
+    const newQuoteBtn = document.getElementById("newQuote");
+    const revealBtn = document.getElementById("reveal");
+    const copyBtn = document.getElementById("copy");
+    const shareNativeBtn = document.getElementById("shareNative");
+    const shareXBtn = document.getElementById("shareX");
+    const themeToggle = document.getElementById("themeToggle");
+
+    // ——— Theme handling ———
+    function getPreferredTheme() {
+      const saved = localStorage.getItem("aq-theme");
+      if (saved) return saved;
+      return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeToggle.textContent = theme === "light" ? "☀" : "☾";
+      localStorage.setItem("aq-theme", theme);
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    applyTheme(getPreferredTheme());
+
+    // ——— Quote loading ———
+    async function fetchQuote() {
+      quoteTextEl.className = "quote-text loading";
+      quoteTextEl.textContent = "Loading a thought…";
+      authorEl.classList.remove("visible");
+      authorRevealed = false;
+      revealBtn.textContent = "Reveal Speaker";
+
+      try {
+        const res = await fetch(
+          "https://api.quotable.io/random?tags=famous-quotes|wisdom|inspirational&maxLength=220"
+        );
+        if (!res.ok) throw new Error("API unavailable");
+        const data = await res.json();
+        currentQuote = { content: data.content, author: data.author };
+      } catch (err) {
+        const idx = Math.floor(Math.random() * localQuotes.length);
+        currentQuote = localQuotes[idx];
+      }
+
+      quoteTextEl.className = "quote-text";
+      quoteTextEl.textContent = `"${currentQuote.content}"`;
+      authorEl.textContent = `— ${currentQuote.author}`;
+    }
+
+    function revealAuthor() {
+      if (!currentQuote) return;
+      authorRevealed = !authorRevealed;
+      authorEl.classList.toggle("visible", authorRevealed);
+      revealBtn.textContent = authorRevealed ? "Hide Speaker" : "Reveal Speaker";
+    }
+
+    function getShareText() {
+      if (!currentQuote) return "";
+      // Keep the quote anonymous by default when sharing
+      return `"${currentQuote.content}"`;
+    }
+
+    async function copyQuote() {
+      if (!currentQuote) return;
+      try {
+        await navigator.clipboard.writeText(getShareText());
+        const original = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = original; }, 1600);
+      } catch (err) {
+        // Fallback for older browsers
+        const textarea = document.createElement("textarea");
+        textarea.value = getShareText();
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+      }
+    }
+
+    async function shareNative() {
+      if (!currentQuote) return;
+      const text = getShareText();
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Anonymous Quote",
+            text: text
+          });
+        } catch (err) {
+          // User cancelled or share failed — do nothing
+        }
+      } else {
+        // Fallback: just copy
+        await copyQuote();
+        alert("Quote copied to clipboard (native share not available on this device).");
+      }
+    }
+
+    function shareOnX() {
+      if (!currentQuote) return;
+      const text = encodeURIComponent(getShareText());
+      const url = `https://twitter.com/intent/tweet?text=${text}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    // ——— Event listeners ———
+    newQuoteBtn.addEventListener("click", fetchQuote);
+    revealBtn.addEventListener("click", revealAuthor);
+    copyBtn.addEventListener("click", copyQuote);
+    shareNativeBtn.addEventListener("click", shareNative);
+    shareXBtn.addEventListener("click", shareOnX);
+
+    // Load first quote
+    fetchQuote();
+  </script>
+</body>
+</html>
